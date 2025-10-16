@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Classic Pinoy Snacks Purchase</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #fff8f0;
+        text-align: center;
+      }
+      h2 {
+        color: #ff6600;
+      }
+      .snack {
+        display: inline-block;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background: #fff;
+        margin: 15px;
+        padding: 15px;
+        width: 250px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      }
+      img {
+        width: 200px;
+        height: 150px;
+        border-radius: 10px;
+        object-fit: cover;
+      }
+      form {
+        margin-top: 10px;
+      }
+      input {
+        margin: 5px;
+        padding: 5px;
+        width: 80%;
+      }
+      button {
+        background-color: #ff6600;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #e35a00;
+      }
+      p.result {
+        font-weight: bold;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>🍪 Classic Pinoy Snacks</h2>
+
+    <div class="snack">
+      <img
+        src="https://tindahannimangpilousa.com/cdn/shop/files/e51239ae5f0ebece3bf424f8084956ce-PhotoRoom.png-PhotoRoom.png?v=1692645545"
+        alt="Vinegar Pusit"
+      />
+      <h3>Vinegar Pusit (₱25)</h3>
+      <form onsubmit="buySnack(event, 'Vinegar Pusit', 25, 'result1')">
+        <input type="number" id="cash1" placeholder="Cash" required /><br />
+        <input type="number" id="qty1" placeholder="Quantity" required /><br />
+        <button type="submit">Buy</button>
+      </form>
+      <p id="result1" class="result"></p>
+    </div>
+
+    <div class="snack">
+      <img
+        src="https://tindahannimangpilousa.com/cdn/shop/files/IMG_6428.jpg?v=1694470212"
+        alt="Pompoms"
+      />
+      <h3>Pompoms (₱20)</h3>
+      <form onsubmit="buySnack(event, 'Pompoms', 20, 'result2')">
+        <input type="number" id="cash2" placeholder="Cash" required /><br />
+        <input type="number" id="qty2" placeholder="Quantity" required /><br />
+        <button type="submit">Buy</button>
+      </form>
+      <p id="result2" class="result"></p>
+    </div>
+
+    <div class="snack">
+      <img
+        src="https://ever.ph/cdn/shop/files/9000010292-PeeWee-Sizzling-Barbeque-Flavored-Snack-60g-211021_1258104c-9255-418d-a7e1-3ae627e7f51d.jpg?v=1746941604"
+        alt="Peewee"
+      />
+      <h3>Peewee (₱15)</h3>
+      <form onsubmit="buySnack(event, 'Peewee', 15, 'result3')">
+        <input type="number" id="cash3" placeholder="Cash" required /><br />
+        <input type="number" id="qty3" placeholder="Quantity" required /><br />
+        <button type="submit">Buy</button>
+      </form>
+      <p id="result3" class="result"></p>
+    </div>
+
+    <script>
+      async function buySnack(event, snackName, price, resultId) {
+        event.preventDefault();
+
+        const cash = event.target
+          .querySelector('input[placeholder="Cash"]')
+          .value.trim();
+        const quantity = event.target
+          .querySelector('input[placeholder="Quantity"]')
+          .value.trim();
+
+        const data = { snack: snackName, price, cash, quantity };
+
+        try {
+          const response = await fetch("process.php?action=buySnack", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+
+          const result = await response.json();
+
+          if (response.ok && result.success) {
+            document.getElementById(
+              resultId
+            ).textContent = `✅ ${result.message} Change: ₱${result.change}`;
+            document.getElementById(resultId).style.color = "green";
+          } else {
+            document.getElementById(
+              resultId
+            ).textContent = `❌ ${result.error}`;
+            document.getElementById(resultId).style.color = "red";
+          }
+        } catch (error) {
+          document.getElementById(resultId).textContent =
+            "Fetch error: " + error.message;
+        }
+      }
+    </script>
+  </body>
+</html>
